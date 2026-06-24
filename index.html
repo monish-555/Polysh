@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Polysh – Pro-level image manipulation tools processed entirely on your device.">
+    <title>Polysh | Premium Utility</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script async src="https://docs.opencv.org/4.8.0/opencv.js" type="text/javascript" id="opencv-script"></script>
+</head>
+<body>
+
+    <nav id="navbar" class="hidden">
+        <button id="backBtn" class="glass-btn">
+            <i class="ph ph-arrow-left"></i> Back to Home
+        </button>
+    </nav>
+
+    <div id="view-home" class="view-container active">
+        <div class="header-text">
+            <h1>Polysh.com</h1>
+            <p>Pro-level tools. Processed entirely on your device.</p>
+        </div>
+        
+        <div class="grid-container">
+            <div class="glass-card" onclick="switchView('view-compress')">
+                <div class="icon"><i class="ph ph-arrows-in-simple"></i></div>
+                <h3>Compress Photo</h3>
+                <p>Reduce file size with precision binary-search compression.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchView('view-bgremove')">
+                <div class="icon"><i class="ph ph-magic-wand"></i></div>
+                <h3>Remove Background</h3>
+                <p>Industry-leading AI subject extraction. Zero quality loss.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchView('view-inpaint')">
+                <div class="icon"><i class="ph ph-eraser"></i></div>
+                <h3>Magic Eraser</h3>
+                <p>Remove watermarks and unwanted objects instantly.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchView('view-enhance')">
+                <div class="icon"><i class="ph ph-sparkle"></i></div>
+                <h3>Super Resolution</h3>
+                <p>Lanczos-4 mathematical upscaling for crisp, enlarged photos.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchView('view-colorgrade')">
+                <div class="icon"><i class="ph ph-aperture"></i></div>
+                <h3>Cinematic Color Grade</h3>
+                <p>Apply industry-standard .cube LUTs to instantly transform the mood of your photos.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchView('view-palette')">
+                <div class="icon"><i class="ph ph-palette"></i></div>
+                <h3>Palette Extractor</h3>
+                <p>Extract dominant colors and generate downloadable swatch images and stylistic LUTs.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-compress" class="view-container hidden">
+        <div class="glass-panel">
+            <h1>Compress Photo</h1>
+            <p class="subtitle">Target an exact file size without limits.</p>
+
+            <div class="input-group">
+                <label for="imageInput-compress">Select Photo</label>
+                <input type="file" id="imageInput-compress" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <div class="input-group">
+                <label for="targetSize">Target Size (in Bytes)</label>
+                <input type="number" id="targetSize" placeholder="e.g., 500000 for 500KB" min="1024">
+            </div>
+
+            <button id="compressBtn" class="primary-btn">Optimize Photo</button>
+            <div id="loader-compress" class="loader">Processing your image...</div>
+
+            <div id="result-compress" class="result-section">
+                <div class="stats" id="stats-compress"></div>
+                <a id="download-compress" href="#">
+                    <button class="primary-btn yellow-tint" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                        <i class="ph ph-download-simple"></i> Download Photo
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-bgremove" class="view-container hidden">
+        <div class="glass-panel">
+            <h1>Background Eraser</h1>
+            <p class="subtitle">AI-powered masking. Crisp edges.</p>
+
+            <div class="input-group">
+                <label for="imageInput-bg">Select Photo</label>
+                <input type="file" id="imageInput-bg" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <button id="removeBgBtn" class="primary-btn">Erase Background</button>
+            <div id="loader-bg" class="loader">Initializing AI Engine...</div>
+
+            <div id="result-bg" class="result-section">
+                <div class="controls-panel">
+                    <label class="control-label"><i class="ph ph-scissors"></i> Trim Edges</label>
+                    <input type="range" id="slider-choke" min="0" max="150" value="25" class="premium-slider">
+                    
+                    <label class="control-label"><i class="ph ph-sparkle"></i> Remove Glow</label>
+                    <input type="range" id="slider-decon" min="0" max="100" value="100" class="premium-slider">
+
+                    <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.1); margin: 24px 0;">
+
+                    <label class="control-label"><i class="ph ph-paint-brush"></i> Brush Mode</label>
+                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
+                        <button id="btn-mode-erase" class="glass-btn active" style="flex: 1; justify-content: center; background: var(--yellow-accent); color: #000;">Erase</button>
+                        <button id="btn-mode-restore" class="glass-btn" style="flex: 1; justify-content: center;">Restore</button>
+                        <button id="btn-undo" class="glass-btn" style="flex: 0.5; justify-content: center; color: #ff3b30;"><i class="ph ph-arrow-u-up-left"></i></button>
+                    </div>
+                    
+                    <div style="display: flex; gap: 16px;">
+                        <div style="flex: 1;">
+                            <label class="control-label" style="font-size: 12px;">Brush Size</label>
+                            <input type="range" id="slider-brush-size" min="10" max="300" value="80" class="premium-slider">
+                        </div>
+                        <div style="flex: 1;">
+                            <label class="control-label" style="font-size: 12px;">Strength</label>
+                            <input type="range" id="slider-brush-strength" min="0" max="100" value="100" class="premium-slider">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="preview-wrapper" class="checkerboard-bg" style="position: relative; display: inline-block; max-width: 100%; cursor: crosshair; border-radius: 20px; overflow: hidden;">
+                    <canvas id="preview-canvas" class="preview-image" style="margin-bottom: 0; touch-action: none;"></canvas>
+                    <div id="brush-cursor" class="hidden"></div>
+                </div>
+
+                <button id="download-bg" class="primary-btn yellow-tint" style="margin-top: 20px; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                    <i class="ph ph-download-simple"></i> Download Transparent PNG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-inpaint" class="view-container hidden">
+        <div class="glass-panel">
+            <h1>Magic Eraser</h1>
+            <p class="subtitle">Paint over watermarks to reconstruct the background.</p>
+
+            <div class="input-group">
+                <label for="imageInput-inpaint">Select Photo</label>
+                <input type="file" id="imageInput-inpaint" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <div id="loader-inpaint" class="loader" style="display: none; margin-bottom: 20px;">Setting up workspace...</div>
+
+            <div id="result-inpaint" class="result-section" style="display: none;">
+                <div class="controls-panel">
+                    <label class="control-label"><i class="ph ph-cursor-click"></i> Selection Tool</label>
+                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
+                        <button id="btn-tool-brush" class="glass-btn active" style="flex: 1; justify-content: center; background: var(--yellow-accent); color: #000;">Manual Brush</button>
+                        <button id="btn-tool-wand" class="glass-btn" style="flex: 1; justify-content: center;">Smart Wand</button>
+                    </div>
+                    <label class="control-label" style="font-size: 12px; margin-bottom: 8px;">Brush Size / Wand Tolerance</label>
+                    <input type="range" id="slider-inpaint-brush" min="5" max="100" value="30" class="premium-slider" style="margin-bottom: 0;">
+                </div>
+
+                <div id="wrapper-inpaint" style="position: relative; display: inline-block; max-width: 100%; cursor: crosshair;">
+                    <canvas id="canvas-inpaint" class="preview-image" style="margin-bottom: 20px; touch-action: none;" draggable="false"></canvas>
+                    <div id="brush-cursor-inpaint" class="hidden"></div>
+                </div>
+
+                <div class="action-grid">
+                    <button id="btn-inpaint-clear" class="glass-btn action-btn" style="color: #ff3b30;">
+                        <i class="ph ph-trash"></i> <span>Clear<br>Mask</span>
+                    </button>
+                    <button id="btn-inpaint-undo-select" class="glass-btn action-btn">
+                        <i class="ph ph-arrow-u-up-left"></i> <span>Undo<br>Select</span>
+                    </button>
+                    <button id="btn-inpaint-undo-remove" class="glass-btn action-btn">
+                        <i class="ph ph-arrow-counter-clockwise"></i> <span>Undo<br>Remove</span>
+                    </button>
+                    <button id="btn-inpaint-process" class="primary-btn action-btn yellow-tint">
+                        <i class="ph ph-eraser"></i> <span>Remove<br>Object</span>
+                    </button>
+                </div>
+
+                <button id="download-inpaint" class="primary-btn yellow-tint" style="margin-top: 16px; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                    <i class="ph ph-download-simple"></i> Download Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-enhance" class="view-container hidden">
+        <div class="glass-panel" style="max-width: 600px;">
+            <h1>Image Enhancer</h1>
+            <p class="subtitle">Upscale pixelated images to high resolution.</p>
+
+            <div class="input-group">
+                <label for="imageInput-enhance">Select Photo</label>
+                <input type="file" id="imageInput-enhance" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <div class="controls-panel">
+                <label class="control-label">Enhancement Mode</label>
+                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <button id="btn-enhance-max" class="glass-btn active" style="flex: 1; justify-content: center; background: var(--yellow-accent); color: #000;">Max Quality (2x)</button>
+                    <button id="btn-enhance-target" class="glass-btn" style="flex: 1; justify-content: center;">Custom Target</button>
+                </div>
+                <div id="target-size-container" class="hidden">
+                    <label class="control-label" style="font-size: 12px;">Target Width (Pixels)</label>
+                    <input type="number" id="enhance-target-width" placeholder="e.g., 2000" min="100">
+                </div>
+            </div>
+
+            <button id="enhanceBtn" class="primary-btn">Enhance Image</button>
+            <div id="loader-enhance" class="loader">Applying Lanczos-4 Upscaling...</div>
+
+            <div id="result-enhance" class="result-section" style="display: none;">
+                <div class="stats" id="stats-enhance"></div>
+                
+                <div class="comparison-container" id="enhance-comparison">
+                    <img id="img-enhance-before" alt="Before">
+                    <img id="img-enhance-after" alt="After">
+                    <div class="comparison-handle" id="enhance-handle">
+                        <div class="handle-circle"><i class="ph ph-arrows-left-right"></i></div>
+                    </div>
+                    <input type="range" min="0" max="100" value="50" id="slider-enhance-compare" style="touch-action: none;">
+                </div>
+                <canvas id="canvas-enhance" style="display: none;"></canvas>
+                
+                <button id="download-enhance" class="primary-btn yellow-tint" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                    <i class="ph ph-download-simple"></i> Download HD Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-colorgrade" class="view-container hidden">
+        <div class="glass-panel" style="max-width: 600px;">
+            <h1>Color Grader</h1>
+            <p class="subtitle">Upload a photo and a 3D LUT (.cube) to apply cinematic color profiles.</p>
+
+            <div class="input-group">
+                <label for="imageInput-grade">1. Select Photo</label>
+                <input type="file" id="imageInput-grade" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <div class="input-group">
+                <label for="lutInput-grade">2. Upload LUT File (.cube)</label>
+                <input type="file" id="lutInput-grade" accept=".cube">
+                <small style="color: var(--text-secondary); margin-top: 8px; display: block;">Supports standard 16x, 32x, and 33x 3D LUTs.</small>
+            </div>
+
+            <button id="gradeBtn" class="primary-btn">Apply Color Grade</button>
+            <div id="loader-grade" class="loader">Mapping 3D Color Space... <br><small>(This takes heavy math, please wait)</small></div>
+
+            <div id="result-grade" class="result-section" style="display: none;">
+
+                <div class="comparison-container" id="grade-comparison">
+                    <img id="img-grade-before" alt="Before">
+                    <img id="img-grade-after" alt="After">
+                    <div class="comparison-handle" id="grade-handle">
+                        <div class="handle-circle"><i class="ph ph-arrows-left-right"></i></div>
+                    </div>
+                    <input type="range" min="0" max="100" value="50" id="slider-grade-compare" style="touch-action: none;">
+                </div>
+
+                <div class="controls-panel" style="margin-top: 20px;">
+                    <label class="control-label">
+                        <i class="ph ph-sliders"></i> LUT Intensity
+                        <span id="grade-intensity-val" style="margin-left: auto; font-weight: 500; color: var(--text-secondary);">100%</span>
+                    </label>
+                    <input type="range" id="slider-grade-intensity" min="0" max="100" value="100" class="premium-slider" style="margin-bottom: 0;">
+                </div>
+
+                <div style="background: #111; padding: 12px; border-radius: 12px; margin-top: 20px; margin-bottom: 24px; border: 1px solid #333;">
+                    <p style="color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; text-align: left;">RGB Histogram Scope</p>
+                    <canvas id="canvas-scope" style="width: 100%; border-radius: 6px; display: block;"></canvas>
+                </div>
+                
+                <button id="download-grade" class="primary-btn yellow-tint" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                    <i class="ph ph-download-simple"></i> Download Graded Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-palette" class="view-container hidden">
+        <div class="glass-panel" style="max-width: 600px;">
+            <h1>Palette Extractor</h1>
+            <p class="subtitle">Extract the 5 dominant colors from any image.</p>
+
+            <div class="input-group">
+                <label for="imageInput-palette">Select Photo</label>
+                <input type="file" id="imageInput-palette" accept="image/jpeg, image/png, image/webp">
+            </div>
+
+            <button id="extractBtn" class="primary-btn">Extract Colors</button>
+            <div id="loader-palette" class="loader">Clustering Pixels...</div>
+
+            <div id="result-palette" class="result-section" style="display: none;">
+                <img id="preview-palette-img" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 12px; margin-bottom: 16px; background: rgba(0,0,0,0.05);">
+                
+                <label class="control-label">Extracted Color Swatch <span style="font-size:11px; color: var(--text-secondary);">(click a color to copy hex)</span></label>
+                <canvas id="canvas-palette" style="width: 100%; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer;"></canvas>
+                
+                <div style="display: flex; gap: 12px; width: 100%;">
+                    <button id="download-palette-img" class="glass-btn" style="flex: 1; justify-content: center;">
+                        <i class="ph ph-image"></i> Save Swatch
+                    </button>
+                    <button id="download-palette-lut" class="primary-btn yellow-tint" style="flex: 1.5; justify-content: center; padding: 12px;">
+                        <i class="ph ph-cube"></i> Save as .cube LUT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
